@@ -19,7 +19,27 @@ public static class GameOfLifeExtension
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <param name="generations"/> is less than or equal to 0.</exception>
     public static void Simulate(this GameOfLifeSequentialVersion? game, int generations, TextWriter? writer, char aliveCell, char deadCell)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(generations, 0);
+        for (int k = 1; k < generations; k++)
+        {
+            writer.WriteLine($"Current generation is {k}");
+
+            bool[,] currGrid = game.CurrentGeneration;
+
+            for (int i = 0; i < currGrid.GetLength(0); i++)
+            {
+                for (int j = 0; j < currGrid.GetLength(1); j++)
+                {
+                    writer.Write(currGrid[i, j] ? aliveCell : deadCell);
+                }
+
+                writer.WriteLine();
+            }
+
+            game.NextGeneration();
+        }
     }
 
     /// <summary>
@@ -37,6 +57,31 @@ public static class GameOfLifeExtension
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <param name="generations"/> is less than or equal to 0.</exception>
     public static async Task SimulateAsync(this GameOfLifeParallelVersion? game, int generations, TextWriter? writer, char aliveCell, char deadCell)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(generations, 0);
+        await ParallelGOLAsync(game, generations, writer, aliveCell, deadCell).ConfigureAwait(false);
+    }
+
+    private static async Task ParallelGOLAsync(GameOfLifeParallelVersion? game, int generations, TextWriter? writer, char aliveCell, char deadCell)
+    {
+        for (int k = 1; k <= generations; k++)
+        {
+            await writer!.WriteLineAsync($"Current generation is {k}");
+
+            bool[,] currGrid = game!.CurrentGeneration;
+
+            for (int i = 0; i < currGrid.GetLength(0); i++)
+            {
+                for (int j = 0; j < currGrid.GetLength(1); j++)
+                {
+                    await writer.WriteAsync(currGrid[i, j] ? aliveCell : deadCell);
+                }
+
+                await writer.WriteLineAsync();
+            }
+
+            game.NextGeneration();
+        }
     }
 }
