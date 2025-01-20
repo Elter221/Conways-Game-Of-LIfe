@@ -1,3 +1,4 @@
+#pragma warning disable S4457
 namespace GameOfLife;
 
 /// <summary>
